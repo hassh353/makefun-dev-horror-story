@@ -1,27 +1,49 @@
-#!/usr/bin/env python3
-"""One-sentence dev horror story for the make.fun bounty.
+"""Dev horror story in a single sentence.
 
-Prints a single sentence of at most 200 characters and saves it to
-/output/entry.txt when that directory can be created.
+This tiny program holds one disastrous Friday-evening story and
+prints it. It also saves the same line to /output/entry.txt when
+that folder can be created, so the entry can be checked later.
 """
 
-# The punchline is the backup: a months-old screenshot of the schema, not a dump.
-LINE = "On Friday at six in the evening I deployed straight to production, the migration dropped the users table, and the only backup was a screenshot of the schema from March."
+import os
 
-def entry_text():
-    """Return the entry sentence."""
-    return LINE
+# The one-sentence entry for the bounty. Keep it as a single line.
+STORY = (
+    "On Friday at six in the evening I deployed straight to production, "
+    "the migration dropped the users table, and the only backup was a "
+    "screenshot of the schema from March."
+)
+
+# Bounty rule: the entry must stay within 200 characters.
+MAX_CHARS = 200
+
+
+def story_length(text):
+    """Return how many characters a piece of text contains.
+
+    Kept as its own tiny helper so the length check in main()
+    reads like plain English instead of a bare len() call.
+    """
+    return len(text)
+
 
 def main():
-    text = entry_text()
-    print(text)
+    """Print the story, after making sure it fits the limit."""
+    size = story_length(STORY)
+    if size > MAX_CHARS:
+        raise ValueError(
+            f"Story is {size} characters, over the {MAX_CHARS} limit."
+        )
+    print(STORY)
     try:
-        import os
         os.makedirs("/output", exist_ok=True)
         with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-            handle.write(text)
+            handle.write(STORY + "\n")
     except OSError:
+        # Saving a copy is a bonus, not the point of the program,
+        # so a missing /output folder should not stop the print.
         pass
+
 
 if __name__ == "__main__":
     main()
